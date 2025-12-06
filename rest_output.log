@@ -1,0 +1,37 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::               (v2.7.17)
+
+2025-12-05 19:48:04.963  INFO 14007 --- [           main] c.e.c.CalificacionesApplication          : Starting CalificacionesApplication v0.0.1-SNAPSHOT using Java 21.0.8 on MacBook-Air-de-Miguel-3.local with PID 14007 (/Users/miguelsantiagobarradas/Documents/Copia de SOA-main/target/calificaciones-0.0.1-SNAPSHOT.jar started by miguelsantiagobarradas in /Users/miguelsantiagobarradas/Documents/Copia de SOA-main)
+2025-12-05 19:48:04.964  INFO 14007 --- [           main] c.e.c.CalificacionesApplication          : No active profile set, falling back to 1 default profile: "default"
+2025-12-05 19:48:05.230  INFO 14007 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-05 19:48:05.251  INFO 14007 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 15 ms. Found 2 JPA repository interfaces.
+2025-12-05 19:48:05.519  INFO 14007 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port(s): 9090 (http)
+2025-12-05 19:48:05.526  INFO 14007 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-12-05 19:48:05.526  INFO 14007 --- [           main] org.apache.catalina.core.StandardEngine  : Starting Servlet engine: [Apache Tomcat/9.0.82]
+2025-12-05 19:48:05.568  INFO 14007 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-12-05 19:48:05.568  INFO 14007 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 584 ms
+2025-12-05 19:48:05.652  INFO 14007 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-05 19:48:05.675  INFO 14007 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 5.6.15.Final
+2025-12-05 19:48:05.741  INFO 14007 --- [           main] o.hibernate.annotations.common.Version   : HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
+2025-12-05 19:48:05.776  INFO 14007 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-12-05 19:48:05.956  INFO 14007 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-12-05 19:48:05.963  INFO 14007 --- [           main] org.hibernate.dialect.Dialect            : HHH000400: Using dialect: org.hibernate.dialect.MySQL8Dialect
+2025-12-05 19:48:06.176  INFO 14007 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2025-12-05 19:48:06.179  INFO 14007 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-05 19:48:06.326  WARN 14007 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-05 19:48:06.449  INFO 14007 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port(s): 9090 (http) with context path ''
+2025-12-05 19:48:06.453  INFO 14007 --- [           main] c.e.c.CalificacionesApplication          : Started CalificacionesApplication in 1.7 seconds (JVM running for 1.959)
+2025-12-05 19:48:14.637  INFO 14007 --- [nio-9090-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-12-05 19:48:14.637  INFO 14007 --- [nio-9090-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2025-12-05 19:48:14.637  INFO 14007 --- [nio-9090-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+Hibernate: select curso0_.id as id1_1_, curso0_.creditos as creditos2_1_, curso0_.descripcion as descripc3_1_, curso0_.fecha_inicio as fecha_in4_1_, curso0_.nombre as nombre5_1_ from curso curso0_
+Hibernate: insert into curso (creditos, descripcion, fecha_inicio, nombre) values (?, ?, ?, ?)
+Hibernate: select curso0_.id as id1_1_, curso0_.creditos as creditos2_1_, curso0_.descripcion as descripc3_1_, curso0_.fecha_inicio as fecha_in4_1_, curso0_.nombre as nombre5_1_ from curso curso0_
+Hibernate: insert into curso (creditos, descripcion, fecha_inicio, nombre) values (?, ?, ?, ?)
+Hibernate: select curso0_.id as id1_1_, curso0_.creditos as creditos2_1_, curso0_.descripcion as descripc3_1_, curso0_.fecha_inicio as fecha_in4_1_, curso0_.nombre as nombre5_1_ from curso curso0_

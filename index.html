@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UCC - Plataforma Unificada SOA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        .module {
+            flex: 1;
+            padding: 20px;
+            margin: 10px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            border-radius: 8px;
+        }
+
+        h2 {
+            border-bottom: 2px solid #5cb85c;
+            padding-bottom: 5px;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        button {
+            background-color: #5cb85c;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        button:hover {
+            background-color: #4cae4c;
+        }
+
+        button.secondary {
+            background-color: #5bc0de;
+        }
+
+        button.secondary:hover {
+            background-color: #31b0d5;
+        }
+
+        /* Tablas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        table th {
+            background-color: #5cb85c;
+            color: white;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .data-tables {
+            max-width: 1400px;
+            margin: 20px auto;
+            display: flex;
+            gap: 20px;
+        }
+
+        .data-table {
+            flex: 1;
+            padding: 20px;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Plataforma Unificada UCC - SOA</h1>
+    <div class="container">
+        <div class="module">
+            <h2>Módulo 1: Matrícula SOAP (Python:8000)</h2>
+
+            <h3>Registrar Alumno</h3>
+            <input type="text" id="soap_matricula" placeholder="Matrícula (Ej: 202260599)">
+            <input type="text" id="soap_nombre" placeholder="Nombre">
+            <input type="text" id="soap_carrera" placeholder="Carrera">
+            <button onclick="registrarAlumno()">Registrar Alumno</button>
+
+            <hr>
+
+            <h3>Eliminar Alumnos en Lote</h3>
+            <input type="text" id="soap_matriculas_lote" placeholder="Matrículas a eliminar (separadas por coma)">
+            <button onclick="eliminarAlumnos()">Eliminar en Lote</button>
+        </div>
+
+        <div class="module">
+            <h2>Módulo 2: Curso REST (Java:9090)</h2>
+
+            <h3>Registrar Curso</h3>
+            <input type="text" id="rest_nombre" placeholder="Nombre (Ej: SOA101)">
+            <input type="text" id="rest_desc" placeholder="Descripción">
+            <input type="text" id="rest_creditos" placeholder="Créditos (Ej: 5)">
+            <input type="date" id="rest_fecha">
+            <button onclick="registrarCurso()">Registrar Curso</button>
+
+            <hr>
+
+            <h3>Editar Curso</h3>
+            <input type="text" id="rest_id_editar" placeholder="ID del Curso a editar">
+            <input type="text" id="rest_nombre_editar" placeholder="Nuevo Nombre">
+            <input type="date" id="rest_fecha_editar">
+            <button onclick="editarCurso()">Editar Curso</button>
+        </div>
+    </div>
+
+    <!-- Tablas de Datos -->
+    <div class="data-tables">
+        <div class="data-table">
+            <h2>Alumnos Registrados</h2>
+            <button class="secondary" onclick="cargarAlumnos()">Refrescar</button>
+            <table id="tabla-alumnos">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Matrícula</th>
+                        <th>Nombre</th>
+                        <th>Carrera</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="4" style="text-align: center;">Cargando...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="data-table">
+            <h2>Cursos Registrados</h2>
+            <button class="secondary" onclick="cargarCursos()">Refrescar</button>
+            <table id="tabla-cursos">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Créditos</th>
+                        <th>Fecha Inicio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="5" style="text-align: center;">Cargando...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const SOAP_URL = 'http://127.0.0.1:8000/';
+        const REST_URL = 'http://localhost:9090/api/v1/cursos';
+
+        // Cargar datos al inicio
+        window.addEventListener('load', function () {
+            cargarAlumnos();
+            cargarCursos();
+        });
+
+        function cargarAlumnos() {
+            fetch(SOAP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/xml' },
+                body: `<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ser="matriculas_service">
+                    <soapenv:Header/>
+                    <soapenv:Body>
+                        <ser:ConsultarAlumnos/>
+                    </soapenv:Body>
+                </soapenv:Envelope>`
+            })
+                .then(res => res.text())
+                .then(xmlText => {
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+                    const tbody = document.querySelector('#tabla-alumnos tbody');
+                    const alumnos = xmlDoc.getElementsByTagNameNS('matriculas_service', 'Alumno');
+
+                    if (alumnos.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No hay alumnos registrados</td></tr>';
+                    } else {
+                        tbody.innerHTML = '';
+                        for (let alumno of alumnos) {
+                            const id = alumno.getElementsByTagNameNS('matriculas_service', 'id')[0].textContent;
+                            const matricula = alumno.getElementsByTagNameNS('matriculas_service', 'matricula')[0].textContent;
+                            const nombre = alumno.getElementsByTagNameNS('matriculas_service', 'nombre')[0].textContent;
+                            const carrera = alumno.getElementsByTagNameNS('matriculas_service', 'carrera')[0].textContent;
+
+                            tbody.innerHTML += `<tr>
+                            <td>${id}</td>
+                            <td>${matricula}</td>
+                            <td>${nombre}</td>
+                            <td>${carrera}</td>
+                        </tr>`;
+                        }
+                    }
+                })
+                .catch(err => {
+                    document.querySelector('#tabla-alumnos tbody').innerHTML = '<tr><td colspan="4" style="text-align: center; color: red;">Error al cargar alumnos</td></tr>';
+                });
+        }
+
+        function cargarCursos() {
+            fetch(REST_URL + '/buscar')
+                .then(res => res.json())
+                .then(cursos => {
+                    const tbody = document.querySelector('#tabla-cursos tbody');
+                    if (cursos.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No hay cursos registrados</td></tr>';
+                    } else {
+                        tbody.innerHTML = '';
+                        cursos.forEach(curso => {
+                            tbody.innerHTML += `<tr>
+                            <td>${curso.id}</td>
+                            <td>${curso.nombre}</td>
+                            <td>${curso.descripcion}</td>
+                            <td>${curso.creditos}</td>
+                            <td>${curso.fechaInicio}</td>
+                        </tr>`;
+                        });
+                    }
+                })
+                .catch(err => {
+                    document.querySelector('#tabla-cursos tbody').innerHTML = '<tr><td colspan="5" style="text-align: center; color: red;">Error al cargar cursos</td></tr>';
+                });
+        }
+
+        function registrarAlumno() {
+            const matricula = document.getElementById('soap_matricula').value;
+            const nombre = document.getElementById('soap_nombre').value;
+            const carrera = document.getElementById('soap_carrera').value;
+
+            if (!matricula || !nombre || !carrera) {
+                alert("Faltan campos");
+                return;
+            }
+
+            fetch(SOAP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/xml' },
+                body: `<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ser="matriculas_service">
+                    <soapenv:Header/>
+                    <soapenv:Body>
+                        <ser:RegistrarAlumno>
+                            <ser:matricula>${matricula}</ser:matricula>
+                            <ser:nombre>${nombre}</ser:nombre>
+                            <ser:carrera>${carrera}</ser:carrera>
+                        </ser:RegistrarAlumno>
+                    </soapenv:Body>
+                </soapenv:Envelope>`
+            })
+                .then(() => {
+                    alert("Alumno registrado");
+                    cargarAlumnos();
+                    document.getElementById('soap_matricula').value = '';
+                    document.getElementById('soap_nombre').value = '';
+                    document.getElementById('soap_carrera').value = '';
+                })
+                .catch(() => alert("Error"));
+        }
+
+        function eliminarAlumnos() {
+            const matriculas = document.getElementById('soap_matriculas_lote').value.split(',').map(m => m.trim()).filter(m => m);
+            if (!matriculas.length) return alert("Faltan matrículas");
+
+            const matriculasXml = matriculas.map(m => `<ser:matriculas>${m}</ser:matriculas>`).join('');
+
+            fetch(SOAP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/xml' },
+                body: `<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ser="matriculas_service">
+                    <soapenv:Header/>
+                    <soapenv:Body>
+                        <ser:EliminarAlumnosEnLote>
+                            ${matriculasXml}
+                        </ser:EliminarAlumnosEnLote>
+                    </soapenv:Body>
+                </soapenv:Envelope>`
+            })
+                .then(() => {
+                    alert("Alumnos eliminados");
+                    cargarAlumnos();
+                    document.getElementById('soap_matriculas_lote').value = '';
+                })
+                .catch(() => alert("Error"));
+        }
+
+        function registrarCurso() {
+            const nombre = document.getElementById('rest_nombre').value;
+            const desc = document.getElementById('rest_desc').value;
+            const creditos = parseInt(document.getElementById('rest_creditos').value);
+            const fecha = document.getElementById('rest_fecha').value;
+
+            if (!nombre || !desc || isNaN(creditos) || !fecha) {
+                alert("Faltan campos");
+                return;
+            }
+
+            fetch(REST_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, descripcion: desc, creditos, fechaInicio: fecha })
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error();
+                    return res.json();
+                })
+                .then(() => {
+                    alert("Curso registrado");
+                    cargarCursos();
+                    document.getElementById('rest_nombre').value = '';
+                    document.getElementById('rest_desc').value = '';
+                    document.getElementById('rest_creditos').value = '';
+                    document.getElementById('rest_fecha').value = '';
+                })
+                .catch(() => alert("Error al registrar curso"));
+        }
+
+        function editarCurso() {
+            const id = document.getElementById('rest_id_editar').value;
+            const nombre = document.getElementById('rest_nombre_editar').value;
+            const fecha = document.getElementById('rest_fecha_editar').value;
+
+            if (!id || (!nombre && !fecha)) {
+                alert("Faltan campos");
+                return;
+            }
+
+            fetch(`${REST_URL}/buscar?id=${id}`)
+                .then(res => res.json())
+                .then(cursos => {
+                    if (!cursos.length) throw new Error("No encontrado");
+                    const curso = cursos[0];
+                    if (nombre) curso.nombre = nombre;
+                    if (fecha) curso.fechaInicio = fecha;
+
+                    return fetch(`${REST_URL}/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(curso)
+                    });
+                })
+                .then(res => {
+                    if (!res.ok) throw new Error();
+                    return res.json();
+                })
+                .then(() => {
+                    alert("Curso actualizado");
+                    cargarCursos();
+                    document.getElementById('rest_id_editar').value = '';
+                    document.getElementById('rest_nombre_editar').value = '';
+                    document.getElementById('rest_fecha_editar').value = '';
+                })
+                .catch(() => alert("Error al editar"));
+        }
+    </script>
+</body>
+
+</html>
